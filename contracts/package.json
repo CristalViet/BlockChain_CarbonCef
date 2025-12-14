@@ -1,0 +1,22 @@
+{
+  "name": "carbon-certificates-contracts",
+  "version": "1.0.0",
+  "description": "Smart contracts for Carbon Certificate system",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "copy-abi": "node scripts/copy-abi.js",
+    "deploy-and-copy": "npm run deploy:sepolia && npm run copy-abi"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^16.4.1"
+  }
+}
+

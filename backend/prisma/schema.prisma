@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  claims    Claim[]
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  claims      Claim[]
+}
+
+model Claim {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  projectId       Int
+  status          ClaimStatus @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime    @default(now())
+  user            User        @relation(fields: [userId], references: [id])
+  project         Project     @relation(fields: [projectId], references: [id])
+  files           ClaimFile[]
+}
+
+model ClaimFile {
+  id        Int      @id @default(autoincrement())
+  claimId   Int
+  fileUrl   String
+  createdAt DateTime @default(now())
+  claim     Claim    @relation(fields: [claimId], references: [id])
+}
+
+enum Role {
+  USER
+  AUDITOR
+  ADMIN
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
