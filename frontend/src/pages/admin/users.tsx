@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { Layout } from "../../components/Layout";
 import { api } from "../../lib/api";
 
-type User = { id: string; email: string; role: "USER" | "AUDITOR" | "ADMIN" };
+type User = { id: string; email: string; role: "USER" | "AUDITOR" | "ADMIN"; wallet: string | null };
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -54,6 +54,7 @@ export default function AdminUsersPage() {
             <tr className="text-left text-sm font-semibold text-gray-700">
               <th className="px-4 py-2">Email</th>
               <th className="px-4 py-2">Role</th>
+              <th className="px-4 py-2">Wallet Address</th>
               <th className="px-4 py-2">Hành động</th>
             </tr>
           </thead>
@@ -62,6 +63,15 @@ export default function AdminUsersPage() {
               <tr key={u.id} className="text-sm">
                 <td className="px-4 py-2">{u.email}</td>
                 <td className="px-4 py-2 uppercase">{u.role}</td>
+                <td className="px-4 py-2">
+                  {u.wallet ? (
+                    <span className="font-mono text-xs text-gray-700" title={u.wallet}>
+                      {u.wallet.slice(0, 10)}...{u.wallet.slice(-8)}
+                    </span>
+                  ) : (
+                    <span className="text-gray-400 italic">Chưa có</span>
+                  )}
+                </td>
                 <td className="px-4 py-2">
                   <select
                     className="rounded border px-2 py-1 text-sm"

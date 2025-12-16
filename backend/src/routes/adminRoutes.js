@@ -8,8 +8,15 @@ const router = Router();
 // Users
 router.get("/users", requireAuth, requireAdmin, async (_req, res) => {
   try {
-    const users = await User.find({}).lean();
-    res.json(users.map((u) => ({ ...u, id: u._id.toString() })));
+    const users = await User.find({}).select("-password").lean();
+    res.json(
+      users.map((u) => ({
+        id: u._id.toString(),
+        email: u.email,
+        role: u.role,
+        wallet: u.wallet || null,
+      }))
+    );
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Unable to fetch users" });

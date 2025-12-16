@@ -103,6 +103,9 @@ export const getProfile = async (req, res) => {
 export const updateWallet = async (req, res) => {
   try {
     const { wallet } = req.body;
+    const userId = req.user.userId;
+    
+    console.log(`[Update Wallet] Request from user ${userId}, wallet: ${wallet}`);
     
     if (!wallet) {
       return res.status(400).json({ message: "Wallet address is required" });
@@ -110,25 +113,46 @@ export const updateWallet = async (req, res) => {
     
     // Validate wallet address format (basic check)
     if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
+      console.log(`[Update Wallet] Invalid wallet format: ${wallet}`);
       return res.status(400).json({ message: "Invalid wallet address format" });
     }
     
-    const user = await User.findById(req.user.userId);
+    const user = await User.findById(userId);
     if (!user) {
+      console.log(`[Update Wallet] User not found: ${userId}`);
       return res.status(404).json({ message: "User not found" });
     }
     
-    user.wallet = wallet;
-    await user.save();
+    console.log(`[Update Wallet] Current wallet: ${user.wallet}, New wallet: ${wallet}`);
+    
+    // Use findByIdAndUpdate to ensure the update is saved
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: { wallet: wallet } },
+      { new: true, runValidators: true }
+    );
+    
+    if (!updatedUser) {
+      console.log(`[Update Wallet] Failed to update user: ${userId}`);
+      return res.status(500).json({ message: "Failed to update wallet" });
+    }
+    
+    console.log(`[Update Wallet] Wallet updated successfully. Saved wallet: ${updatedUser.wallet}`);
+    console.log(`[Update Wallet] Verifying in DB...`);
+    
+    // Verify the update was saved
+    const verifiedUser = await User.findById(userId);
+    console.log(`[Update Wallet] Verified wallet in DB: ${verifiedUser?.wallet}`);
     
     res.json({
-      id: user._id.toString(),
-      email: user.email,
-      role: user.role,
-      wallet: user.wallet,
+      id: updatedUser._id.toString(),
+      email: updatedUser.email,
+      role: updatedUser.role,
+      wallet: updatedUser.wallet,
     });
   } catch (err) {
     console.error("Update wallet error:", err);
+    console.error("Update wallet error stack:", err.stack);
     res.status(500).json({ message: "Failed to update wallet" });
   }
 };

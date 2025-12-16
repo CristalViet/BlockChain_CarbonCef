@@ -24,7 +24,6 @@ export function Layout({ children }: Props) {
             <Link href="/claims">My Claims</Link>
             <Link href="/market">Marketplace</Link>
             <Link href="/auditor/claims">Auditor</Link>
-            <Link href="/profile">Profile</Link>
             {role === "ADMIN" && <Link href="/admin/users">Admin</Link>}
           </nav>
         </div>

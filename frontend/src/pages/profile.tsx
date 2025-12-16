@@ -54,9 +54,8 @@ export default function ProfilePage() {
       return;
     }
 
-    // Basic validation
     if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
-      setError("Invalid wallet address format. Must be a valid Ethereum address (0x followed by 40 hex characters)");
+      setError("Invalid wallet address format");
       return;
     }
 
@@ -71,8 +70,8 @@ export default function ProfilePage() {
     setSuccess("");
 
     try {
-      const updated = await api.updateWallet(token, wallet);
-      setProfile(updated);
+      await api.updateWallet(token, wallet);
+      setProfile({ ...profile!, wallet });
       setSuccess("Wallet address updated successfully!");
     } catch (err: any) {
       setError(err.message || "Failed to update wallet address");
@@ -99,9 +98,7 @@ export default function ProfilePage() {
 
   return (
     <Layout>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My Profile</h1>
-      </div>
+      <h1 className="text-2xl font-semibold">My Profile</h1>
 
       <div className="mt-6 rounded border bg-white p-6 shadow">
         <div className="space-y-4">
@@ -131,7 +128,7 @@ export default function ProfilePage() {
                   setSuccess("");
                 }}
                 placeholder="0x..."
-                className="flex-1 rounded border px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="flex-1 rounded border px-3 py-2"
               />
               <button
                 onClick={handleConnectWallet}
@@ -140,41 +137,20 @@ export default function ProfilePage() {
                 Connect MetaMask
               </button>
             </div>
-            <p className="mt-1 text-xs text-gray-500">
-              {profile.wallet
-                ? `Current wallet: ${profile.wallet}`
-                : "No wallet address set. Connect your MetaMask wallet or enter an address manually."}
-            </p>
           </div>
 
-          {error && (
-            <div className="rounded bg-red-50 p-3 text-sm text-red-600">{error}</div>
-          )}
+          {error && <div className="rounded bg-red-50 p-3 text-sm text-red-600">{error}</div>}
+          {success && <div className="rounded bg-green-50 p-3 text-sm text-green-600">{success}</div>}
 
-          {success && (
-            <div className="rounded bg-green-50 p-3 text-sm text-green-600">{success}</div>
-          )}
-
-          <div className="flex gap-2">
-            <button
-              onClick={handleUpdateWallet}
-              disabled={updating || wallet === profile.wallet}
-              className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-gray-400"
-            >
-              {updating ? "Updating..." : "Update Wallet"}
-            </button>
-          </div>
+          <button
+            onClick={handleUpdateWallet}
+            disabled={updating || wallet === profile.wallet}
+            className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-gray-400"
+          >
+            {updating ? "Updating..." : "Update Wallet"}
+          </button>
         </div>
-      </div>
-
-      <div className="mt-6 rounded border bg-blue-50 p-4">
-        <h3 className="font-semibold text-blue-900">About Wallet Address</h3>
-        <p className="mt-2 text-sm text-blue-800">
-          Your wallet address is used to receive NFT certificates when your claims are approved.
-          Make sure to use a wallet address that you control and have access to.
-        </p>
       </div>
     </Layout>
   );
 }
-

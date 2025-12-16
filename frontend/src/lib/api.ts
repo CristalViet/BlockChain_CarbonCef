@@ -15,7 +15,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
-export function setAuthHeader(token?: string): Record<string, string> {
+export function setAuthHeader(token?: string) {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -29,14 +29,6 @@ export const api = {
     request("/auth/register", {
       method: "POST",
       body: JSON.stringify({ email, password }),
-    }),
-  getProfile: (token: string) =>
-    request("/auth/profile", { headers: setAuthHeader(token) }),
-  updateWallet: (token: string, wallet: string) =>
-    request("/auth/profile/wallet", {
-      method: "PUT",
-      headers: setAuthHeader(token),
-      body: JSON.stringify({ wallet }),
     }),
   projects: (token: string) =>
     request("/projects", { headers: setAuthHeader(token) }),
@@ -61,12 +53,9 @@ export const api = {
       headers: setAuthHeader(token),
       body: JSON.stringify({ reason }),
     }),
-  uploadFile: async (token: string, id: string, file: File, customName?: string) => {
+  uploadFile: async (token: string, id: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
-    if (customName) {
-      form.append("customName", customName);
-    }
     const res = await fetch(`${API_BASE}/claims/${id}/files`, {
       method: "POST",
       headers: setAuthHeader(token),

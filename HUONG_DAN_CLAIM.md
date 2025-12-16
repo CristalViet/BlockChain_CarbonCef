@@ -148,3 +148,4 @@ backend/
 - ⚠️ Cần cấu hình Pinata để upload metadata lên IPFS khi approve
 - ⚠️ Files có thể bị mất nếu xóa thư mục `uploads/`
 - 💡 Nên tích hợp IPFS cho files để đảm bảo persistence
+
